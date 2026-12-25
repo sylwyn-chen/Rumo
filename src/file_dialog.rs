@@ -254,8 +254,11 @@ mod macos {
 
 #[cfg(target_os = "windows")]
 mod windows {
+    use std::os::windows::process::CommandExt;
     use std::path::{Path, PathBuf};
     use std::process::Command;
+
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
     const SAVE_DIALOG_SCRIPT: &str = "\
         Add-Type -AssemblyName System.Windows.Forms; \
@@ -281,6 +284,7 @@ mod windows {
     ) -> Option<PathBuf> {
         let dir = default_dir.and_then(|d| d.to_str()).unwrap_or("");
         let out = Command::new("powershell")
+            .creation_flags(CREATE_NO_WINDOW)
             .args(["-NoProfile", "-NonInteractive", "-STA", "-Command", SAVE_DIALOG_SCRIPT])
             .env("RUMO_FD_TITLE", title)
             .env("RUMO_FD_DIR", dir)
@@ -298,6 +302,7 @@ mod windows {
     pub fn pick_open_file(title: &str, default_dir: Option<&Path>) -> Option<PathBuf> {
         let dir = default_dir.and_then(|d| d.to_str()).unwrap_or("");
         let out = Command::new("powershell")
+            .creation_flags(CREATE_NO_WINDOW)
             .args(["-NoProfile", "-NonInteractive", "-STA", "-Command", OPEN_DIALOG_SCRIPT])
             .env("RUMO_FD_TITLE", title)
             .env("RUMO_FD_DIR", dir)
